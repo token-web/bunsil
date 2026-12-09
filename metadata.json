@@ -1,0 +1,6 @@
+{
+  "name": "분실물 관리 및 보관 기한 계산기",
+  "description": "분실물 등록, Firebase Firestore 실시간 보관 목록 관리 및 보관 기한 경과·이관 대상 계산 도구",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

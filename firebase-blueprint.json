@@ -1,0 +1,73 @@
+{
+  "entities": {
+    "LostItem": {
+      "title": "LostItem",
+      "description": "분실물 등록 및 보관 상태 레코드",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "물품명",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "category": {
+          "type": "string",
+          "description": "분실물 분류",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "foundLocation": {
+          "type": "string",
+          "description": "발견 장소",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "status": {
+          "type": "string",
+          "description": "보관 상태 (등록 시 보관중으로 시작, 반환 완료 시 반환완료로 전환)",
+          "enum": ["보관중", "반환완료"]
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "등록 사용자 UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "등록 일시 (Firestore serverTimestamp)"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "최종 수정 일시 (Firestore serverTimestamp)"
+        },
+        "returnedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "반환 완료 처리 일시 (Firestore serverTimestamp)"
+        }
+      },
+      "required": [
+        "name",
+        "category",
+        "foundLocation",
+        "status",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/lostItems/{itemId}": {
+      "schema": {
+        "$ref": "#/entities/LostItem"
+      },
+      "description": "사용자별 분실물 등록 목록 및 반환 상태 저장 컬렉션"
+    }
+  }
+}

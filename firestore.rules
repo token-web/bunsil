@@ -1,0 +1,77 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidLostItem(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 50 &&
+        data.foundLocation is string && data.foundLocation.size() >= 1 && data.foundLocation.size() <= 120 &&
+        data.status is string && data.status in ['보관중', '반환완료'] &&
+        data.ownerId is string && isValidId(data.ownerId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        (!('returnedAt' in data) || data.returnedAt is timestamp);
+    }
+
+    match /lostItems/{itemId} {
+      allow get: if isVerifiedUser() &&
+        isValidId(itemId) &&
+        existing().ownerId == request.auth.uid;
+
+      allow list: if isVerifiedUser() &&
+        existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(itemId) &&
+        incoming().keys().hasAll(['name', 'category', 'foundLocation', 'status', 'ownerId', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['name', 'category', 'foundLocation', 'status', 'ownerId', 'createdAt', 'updatedAt']) &&
+        isValidLostItem(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().status == '보관중' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(itemId) &&
+        isValidLostItem(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        existing().status == '보관중' &&
+        (
+          incoming().status == '반환완료' &&
+          incoming().returnedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt', 'returnedAt'])
+        );
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(itemId) &&
+        existing().ownerId == request.auth.uid;
+    }
+  }
+}
