@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>분실물 관리 및 보관 기한 계산기</title>
+    <title>분실물 찾기 프로그램</title>
     <meta
       name="description"
       content="분실물 등록, Firebase Firestore 실시간 보관 목록 관리 및 보관 기한 경과·이관 대상 계산 도구"
     />
-    <meta property="og:title" content="분실물 관리 및 보관 기한 계산기" />
+    <meta property="og:title" content="분실물 찾기 프로그램" />
     <meta
       property="og:description"
       content="분실물 등록, Firebase Firestore 실시간 보관 목록 관리 및 보관 기한 경과·이관 대상 계산 도구"
@@ -134,14 +134,22 @@
       .auth-zone {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 14px;
+        flex-shrink: 0;
+      }
+
+      .creator-credit {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text-secondary);
+        white-space: nowrap;
         flex-shrink: 0;
       }
 
       .user-email-text {
         font-size: 13px;
         color: var(--text-secondary);
-        max-width: 210px;
+        max-width: 180px;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -710,7 +718,8 @@
       @media (max-width: 600px) {
         .topbar-inner {
           padding: 12px 16px;
-          gap: 12px;
+          gap: 10px 12px;
+          flex-wrap: wrap;
         }
         .container {
           padding: 20px 16px 48px;
@@ -737,13 +746,14 @@
   <body>
     <header class="topbar">
       <div class="topbar-inner">
-        <a href="#top" class="brand-wordmark">분실물 관리 대장</a>
+        <a href="#top" class="brand-wordmark">분실물 찾기 프로그램</a>
         <nav class="topnav" aria-label="주요 메뉴">
           <a href="#register-section">분실물 등록</a>
           <a href="#calculator-section">보관 기한 계산</a>
           <a href="#list-section">보관 목록</a>
         </nav>
         <div class="auth-zone">
+          <span class="creator-credit">제작자 : 정한열</span>
           <span id="user-email" class="user-email-text hidden"></span>
           <button id="auth-btn" type="button" class="btn btn-primary btn-sm">Google 로그인</button>
         </div>
@@ -955,7 +965,7 @@
     </main>
 
     <footer class="footer">
-      <span>분실물 관리 및 보관 기한 계산기</span>
+      <span>분실물 찾기 프로그램</span>
       <span>Firebase Firestore 실시간 저장 · 단일 HTML 정적 배포 지원</span>
     </footer>
 
